@@ -1,0 +1,12 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "outDir": "lib",
+    "rootDir": "src/node",
+    "declaration": true,
+    "declarationMap": false
+  },
+  "include": ["src/node"],
+  "exclude": ["**/*.test.ts"]
+}

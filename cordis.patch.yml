@@ -1,0 +1,5 @@
+# dsh-cost-display bundle patch：将插件注册进 profile 根。
+# 以 id "cost-display" 插入一行，name 解析到本包（dsh plugin add 锚定绝对路径）。
+- insert:
+    - id: cost-display
+      name: dsh-cost-display
