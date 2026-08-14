@@ -2,6 +2,10 @@ import { z } from 'zod';
 import type { CostConfig } from './pricing.js';
 export interface ModelUsage {
     cost: number;
+    uncachedCost: number;
+    cacheWriteCost: number;
+    cacheReadCost: number;
+    outputCost: number;
     uncachedInputTokens: number;
     cacheReadTokens: number;
     cacheWriteTokens: number;
@@ -31,6 +35,10 @@ export declare function createCostUsageProjection(getConfig: () => CostConfig): 
         totalCost: z.ZodNumber;
         byModel: z.ZodRecord<z.ZodString, z.ZodObject<{
             cost: z.ZodNumber;
+            uncachedCost: z.ZodNumber;
+            cacheWriteCost: z.ZodNumber;
+            cacheReadCost: z.ZodNumber;
+            outputCost: z.ZodNumber;
             uncachedInputTokens: z.ZodNumber;
             cacheReadTokens: z.ZodNumber;
             cacheWriteTokens: z.ZodNumber;
@@ -38,6 +46,10 @@ export declare function createCostUsageProjection(getConfig: () => CostConfig): 
             reasoningTokens: z.ZodNumber;
         }, "strict", z.ZodTypeAny, {
             cost: number;
+            uncachedCost: number;
+            cacheWriteCost: number;
+            cacheReadCost: number;
+            outputCost: number;
             uncachedInputTokens: number;
             cacheReadTokens: number;
             cacheWriteTokens: number;
@@ -45,6 +57,10 @@ export declare function createCostUsageProjection(getConfig: () => CostConfig): 
             reasoningTokens: number;
         }, {
             cost: number;
+            uncachedCost: number;
+            cacheWriteCost: number;
+            cacheReadCost: number;
+            outputCost: number;
             uncachedInputTokens: number;
             cacheReadTokens: number;
             cacheWriteTokens: number;
@@ -56,6 +72,10 @@ export declare function createCostUsageProjection(getConfig: () => CostConfig): 
         totalCost: number;
         byModel: Record<string, {
             cost: number;
+            uncachedCost: number;
+            cacheWriteCost: number;
+            cacheReadCost: number;
+            outputCost: number;
             uncachedInputTokens: number;
             cacheReadTokens: number;
             cacheWriteTokens: number;
@@ -67,6 +87,10 @@ export declare function createCostUsageProjection(getConfig: () => CostConfig): 
         totalCost: number;
         byModel: Record<string, {
             cost: number;
+            uncachedCost: number;
+            cacheWriteCost: number;
+            cacheReadCost: number;
+            outputCost: number;
             uncachedInputTokens: number;
             cacheReadTokens: number;
             cacheWriteTokens: number;

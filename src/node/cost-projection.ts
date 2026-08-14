@@ -5,6 +5,10 @@ import type { CostConfig } from './pricing.js';
 const modelUsageSchema = z
   .object({
     cost: z.number().nonnegative(),
+    uncachedCost: z.number().nonnegative(),
+    cacheWriteCost: z.number().nonnegative(),
+    cacheReadCost: z.number().nonnegative(),
+    outputCost: z.number().nonnegative(),
     uncachedInputTokens: z.number().nonnegative(),
     cacheReadTokens: z.number().nonnegative(),
     cacheWriteTokens: z.number().nonnegative(),
@@ -23,6 +27,10 @@ const schema = z
 
 export interface ModelUsage {
   cost: number;
+  uncachedCost: number;
+  cacheWriteCost: number;
+  cacheReadCost: number;
+  outputCost: number;
   uncachedInputTokens: number;
   cacheReadTokens: number;
   cacheWriteTokens: number;
@@ -40,6 +48,10 @@ interface CostState {
 
 const zeroUsage = (): ModelUsage => ({
   cost: 0,
+  uncachedCost: 0,
+  cacheWriteCost: 0,
+  cacheReadCost: 0,
+  outputCost: 0,
   uncachedInputTokens: 0,
   cacheReadTokens: 0,
   cacheWriteTokens: 0,
@@ -50,6 +62,10 @@ const zeroUsage = (): ModelUsage => ({
 function addUsage(a: ModelUsage, b: ModelUsage): ModelUsage {
   return {
     cost: a.cost + b.cost,
+    uncachedCost: a.uncachedCost + b.uncachedCost,
+    cacheWriteCost: a.cacheWriteCost + b.cacheWriteCost,
+    cacheReadCost: a.cacheReadCost + b.cacheReadCost,
+    outputCost: a.outputCost + b.outputCost,
     uncachedInputTokens: a.uncachedInputTokens + b.uncachedInputTokens,
     cacheReadTokens: a.cacheReadTokens + b.cacheReadTokens,
     cacheWriteTokens: a.cacheWriteTokens + b.cacheWriteTokens,
@@ -99,11 +115,11 @@ export function createCostUsageProjection(getConfig: () => CostConfig) {
         outputTokens: usage.outputTokens ?? 0,
         reasoningTokens: usage.reasoningTokens ?? 0,
       };
-      const { cost, known } = costForRequest(
+      const { cost, known, uncachedCost, cacheWriteCost, cacheReadCost, outputCost } = costForRequest(
         { model, ...tokens, ts: event.time },
         getConfig(),
       );
-      const currentUsage: ModelUsage = { ...tokens, cost };
+      const currentUsage: ModelUsage = { ...tokens, cost, uncachedCost, cacheWriteCost, cacheReadCost, outputCost };
       const previous =
         state.last !== null && state.last.turn === turn && state.last.step === step ? state.last : undefined;
       const byModel = { ...state.byModel };
@@ -125,13 +141,17 @@ export function createCostUsageProjection(getConfig: () => CostConfig) {
       byModel: state.byModel,
       hasUnknownModel: state.hasUnknownModel,
     }),
-    stateVersion: 3,
+    stateVersion: 4,
   };
 }
 
 function negate(u: ModelUsage): ModelUsage {
   return {
     cost: -u.cost,
+    uncachedCost: -u.uncachedCost,
+    cacheWriteCost: -u.cacheWriteCost,
+    cacheReadCost: -u.cacheReadCost,
+    outputCost: -u.outputCost,
     uncachedInputTokens: -u.uncachedInputTokens,
     cacheReadTokens: -u.cacheReadTokens,
     cacheWriteTokens: -u.cacheWriteTokens,

@@ -37,6 +37,14 @@ export interface CostInput {
 export interface CostResult {
   cost: number;
   known: boolean;
+  /** 输入缓存未命中金额（元）。 */
+  uncachedCost: number;
+  /** 输入缓存写入金额（元，按 miss 价计）。 */
+  cacheWriteCost: number;
+  /** 输入缓存命中金额（元）。 */
+  cacheReadCost: number;
+  /** 输出金额（元）。 */
+  outputCost: number;
 }
 
 export const DEFAULT_PEAK_WINDOWS: Array<[number, number]> = [[9, 12], [14, 18]];
@@ -116,8 +124,10 @@ export function priceFor(
 
 export function costForRequest(input: CostInput, cfg: CostConfig): CostResult {
   const { band, known } = priceFor(input.model, input.ts, cfg);
-  const billedInput = input.uncachedInputTokens + (input.cacheWriteTokens ?? 0);
-  const cost =
-    (billedInput * band.miss + (input.cacheReadTokens ?? 0) * band.hit + input.outputTokens * band.output) / 1e6;
-  return { cost, known };
+  const uncachedCost = (input.uncachedInputTokens * band.miss) / 1e6;
+  const cacheWriteCost = ((input.cacheWriteTokens ?? 0) * band.miss) / 1e6;
+  const cacheReadCost = ((input.cacheReadTokens ?? 0) * band.hit) / 1e6;
+  const outputCost = (input.outputTokens * band.output) / 1e6;
+  const cost = uncachedCost + cacheWriteCost + cacheReadCost + outputCost;
+  return { cost, known, uncachedCost, cacheWriteCost, cacheReadCost, outputCost };
 }

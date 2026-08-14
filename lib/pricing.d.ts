@@ -33,6 +33,14 @@ export interface CostInput {
 export interface CostResult {
     cost: number;
     known: boolean;
+    /** 输入缓存未命中金额（元）。 */
+    uncachedCost: number;
+    /** 输入缓存写入金额（元，按 miss 价计）。 */
+    cacheWriteCost: number;
+    /** 输入缓存命中金额（元）。 */
+    cacheReadCost: number;
+    /** 输出金额（元）。 */
+    outputCost: number;
 }
 export declare const DEFAULT_PEAK_WINDOWS: Array<[number, number]>;
 export declare const DEFAULT_NEW_PRICE_SINCE: number;
